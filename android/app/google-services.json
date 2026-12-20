@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "994999619653",
+    "project_id": "feedback-app-ba3d1",
+    "storage_bucket": "feedback-app-ba3d1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:994999619653:android:c868a6d80d51776d77d32c",
+        "android_client_info": {
+          "package_name": "com.example.feedback_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "994999619653-br7ju15i609quiupqb79ke4vg829c6nd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCM2CDbFoa8z7JNHhQ64xKvKPhgPUxetgs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "994999619653-br7ju15i609quiupqb79ke4vg829c6nd.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "994999619653-667e2cpog581hf4pshuhuonuvvf5ess6.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.feedbackApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

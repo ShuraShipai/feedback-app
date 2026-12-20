@@ -1,0 +1,35 @@
+// swift-tools-version: 5.9
+
+// Copyright 2013 The Flutter Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+import PackageDescription
+
+let package = Package(
+  name: "google_sign_in_ios",
+  platforms: [
+    .iOS("15.0"),
+    .macOS("12.0"),
+  ],
+  products: [
+    .library(name: "google-sign-in-ios", targets: ["google_sign_in_ios"])
+  ],
+  dependencies: [
+    // GoogleSignIn 10 allows GTM Session Fetcher 4.x alongside Firebase 13.
+    .package(
+      url: "https://github.com/google/GoogleSignIn-iOS.git",
+      from: "10.0.0")
+  ],
+  targets: [
+    .target(
+      name: "google_sign_in_ios",
+      dependencies: [
+        .product(name: "GoogleSignIn", package: "GoogleSignIn-iOS")
+      ],
+      resources: [
+        .process("Resources")
+      ]
+    )
+  ]
+)
