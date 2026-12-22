@@ -10,6 +10,7 @@ import '../../logic/feedback/feedback_state.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/flow_header.dart';
 import '../widgets/ios_section.dart';
+import '../widgets/nav_back_button.dart';
 import '../widgets/primary_button.dart';
 import 'media_screen.dart';
 
@@ -26,13 +27,13 @@ class _BugDescriptionScreenState extends State<BugDescriptionScreen> {
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
     backgroundColor: AppTheme.canvas,
-    navigationBar: const CupertinoNavigationBar(
-      leading: CupertinoNavigationBarBackButton(
-        previousPageTitle: 'New feedback',
-      ),
-      middle: SizedBox.shrink(),
+    navigationBar: CupertinoNavigationBar(
+      leading: const NavBackButton(),
+      middle: const SizedBox.shrink(),
       backgroundColor: AppTheme.canvas,
-      border: Border(bottom: BorderSide(color: AppTheme.separator, width: 0.5)),
+      border: const Border(
+        bottom: BorderSide(color: AppTheme.separator, width: 0.5),
+      ),
     ),
     child: Material(
       type: MaterialType.transparency,

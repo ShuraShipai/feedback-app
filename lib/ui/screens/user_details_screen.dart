@@ -37,20 +37,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
       border: const Border(
         bottom: BorderSide(color: AppTheme.separator, width: 0.5),
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const ExportActionButton(),
-          BarAction(
-            label: 'Sign out',
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              context.read<FeedbackBloc>().add(const FeedbackDraftCleared());
-              context.read<AuthBloc>().add(const AuthSignOutRequested());
-            },
-          ),
-        ],
-      ),
+      trailing: const ExportActionButton(),
     ),
     child: Material(
       type: MaterialType.transparency,
@@ -143,12 +130,45 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                   style: AppTheme.caption,
                 ),
               ),
+              const SizedBox(height: 10),
+              Center(
+                child: BarAction(
+                  label: 'Sign out',
+                  onPressed: () => _signOut(context),
+                ),
+              ),
             ],
           ),
         ),
       ),
     ),
   );
+
+  void _signOut(BuildContext context) {
+    HapticFeedback.selectionClick();
+    try {
+      context.read<FeedbackBloc>().add(const FeedbackDraftCleared());
+      context.read<AuthBloc>().add(const AuthSignOutRequested());
+    } catch (error) {
+      _showSignOutError(context, '$error');
+    }
+  }
+
+  void _showSignOutError(BuildContext context, String message) {
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Could not sign out'),
+        content: Text(message),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _update(
     BuildContext context,

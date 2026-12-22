@@ -15,6 +15,7 @@ import '../../logic/feedback/feedback_event.dart';
 import '../../logic/feedback/feedback_state.dart';
 import '../widgets/flow_header.dart';
 import '../widgets/ios_section.dart';
+import '../widgets/nav_back_button.dart';
 import '../widgets/media_row.dart';
 import '../widgets/picker_tile.dart';
 import '../widgets/primary_button.dart';
@@ -33,11 +34,13 @@ class _MediaScreenState extends State<MediaScreen> {
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
     backgroundColor: AppTheme.canvas,
-    navigationBar: const CupertinoNavigationBar(
-      leading: CupertinoNavigationBarBackButton(previousPageTitle: 'The issue'),
-      middle: SizedBox.shrink(),
+    navigationBar: CupertinoNavigationBar(
+      leading: const NavBackButton(),
+      middle: const SizedBox.shrink(),
       backgroundColor: AppTheme.canvas,
-      border: Border(bottom: BorderSide(color: AppTheme.separator, width: 0.5)),
+      border: const Border(
+        bottom: BorderSide(color: AppTheme.separator, width: 0.5),
+      ),
     ),
     child: Material(
       type: MaterialType.transparency,
