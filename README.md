@@ -13,6 +13,15 @@ CSV. Built for iOS.
 
 Everything is stored on the device. Exporting the CSV asks for Face ID or the passcode.
 
+## Screens
+
+| | | |
+|---|---|---|
+| ![Sign in](docs/screenshots/01-sign-in.png) | ![Reporter](docs/screenshots/02-reporter.png) | ![Issue](docs/screenshots/03-issue.png) |
+| Sign in with Google | Reporter details | The issue |
+| ![Attachments](docs/screenshots/04-attachments.png) | ![Saved](docs/screenshots/05-thank-you.png) | |
+| Photos or a video | Saved, back to an empty draft | |
+
 ## Run it
 
 ```bash
