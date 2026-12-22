@@ -14,7 +14,7 @@ class ExportBloc extends Bloc<ExportEvent, ExportState> {
           ExportState(
             status: shared ? ExportStatus.shared : ExportStatus.cancelled,
             message: shared
-                ? 'CSV is ready to share.'
+                ? 'CSV and media are ready to share.'
                 : 'Authentication was cancelled.',
           ),
         );

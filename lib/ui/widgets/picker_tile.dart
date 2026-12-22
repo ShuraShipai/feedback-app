@@ -1,5 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 
+import '../../core/app_theme.dart';
+
+/// A row that opens a picker: tinted glyph tile, title, subtitle, chevron.
 class PickerTile extends StatelessWidget {
   const PickerTile({
     required this.icon,
@@ -15,44 +19,45 @@ class PickerTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(16),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFE0E9E2)),
-          borderRadius: BorderRadius.circular(16),
-        ),
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () {
+      HapticFeedback.selectionClick();
+      onTap();
+    },
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 9, 12, 9),
         child: Row(
           children: [
             Container(
-              width: 42,
-              height: 42,
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
-                color: const Color(0xFFE9F2EC),
-                borderRadius: BorderRadius.circular(13),
+                color: AppTheme.tint.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(7),
               ),
-              child: Icon(icon, color: const Color(0xFF34795F)),
+              child: Icon(icon, size: 17, color: AppTheme.tint),
             ),
-            const SizedBox(width: 13),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(subtitle, style: const TextStyle(fontSize: 12)),
+                  Text(title, style: AppTheme.body),
+                  const SizedBox(height: 1),
+                  Text(subtitle, style: AppTheme.footnote),
                 ],
               ),
             ),
-            const Icon(Icons.add_rounded, color: Color(0xFF387D65)),
+            const Icon(
+              CupertinoIcons.chevron_forward,
+              size: 15,
+              color: AppTheme.tertiaryLabel,
+            ),
+            const SizedBox(width: 4),
           ],
         ),
       ),

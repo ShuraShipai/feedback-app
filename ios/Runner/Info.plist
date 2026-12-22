@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Feedback App</string>
+	<string>Fieldnote</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,9 +27,13 @@
 	<key>GIDClientID</key>
 	<string>994999619653-667e2cpog581hf4pshuhuonuvvf5ess6.apps.googleusercontent.com</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Use Face ID or your device passcode to protect feedback exports.</string>
+	<string>Face ID protects the feedback CSV export.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select photos and videos to attach to feedback.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of the issue to attach it to feedback.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record audio with a video you attach to feedback.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -77,8 +81,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

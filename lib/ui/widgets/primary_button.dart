@@ -1,5 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 
+import '../../core/app_theme.dart';
+
+/// The one filled action button: 50pt tall, 14pt corners, the system tint, and
+/// a light haptic on press.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     required this.label,
@@ -15,22 +20,43 @@ class PrimaryButton extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: double.infinity,
-    height: 54,
-    child: FilledButton.icon(
-      onPressed: loading ? null : onPressed,
-      icon: loading
-          ? const SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
+  Widget build(BuildContext context) => CupertinoButton(
+    padding: EdgeInsets.zero,
+    borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+    color: AppTheme.tint,
+    disabledColor: AppTheme.tint.withValues(alpha: 0.4),
+    minimumSize: Size.fromHeight(AppTheme.buttonHeight),
+    onPressed: loading
+        ? null
+        : () {
+            HapticFeedback.lightImpact();
+            onPressed?.call();
+          },
+    child: SizedBox(
+      height: AppTheme.buttonHeight,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (loading)
+            const CupertinoActivityIndicator(
+              radius: 9,
+              color: CupertinoColors.white,
             )
-          : Icon(icon ?? Icons.arrow_forward_rounded, size: 19),
-      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-      style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFF226B55),
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          else ...[
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: CupertinoColors.white),
+              const SizedBox(width: 8),
+            ],
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: CupertinoColors.white,
+              ),
+            ),
+          ],
+        ],
       ),
     ),
   );

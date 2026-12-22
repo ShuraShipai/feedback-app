@@ -22,5 +22,10 @@ Future<void> configureDependencies() async {
   getIt.registerLazySingleton(
     () => ExportService(getIt<FeedbackDao>(), getIt<BiometricService>()),
   );
-  await getIt<AuthService>().initialize();
+  try {
+    await getIt<AuthService>().initialize();
+  } catch (_) {
+    // Sign-in retries initialization on the first tap. A failure here must not
+    // leave the app stuck on the splash screen with no explanation.
+  }
 }

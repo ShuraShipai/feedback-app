@@ -1,141 +1,143 @@
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/app_theme.dart';
 import '../../logic/auth/auth_bloc.dart';
 import '../../logic/auth/auth_state.dart';
 import '../../logic/feedback/feedback_bloc.dart';
 import '../../logic/feedback/feedback_event.dart';
 import '../../logic/feedback/feedback_state.dart';
 import '../widgets/flow_header.dart';
+import '../widgets/ios_section.dart';
 import '../widgets/media_row.dart';
 import '../widgets/picker_tile.dart';
 import '../widgets/primary_button.dart';
 import 'thank_you_screen.dart';
 
-class MediaScreen extends StatelessWidget {
+class MediaScreen extends StatefulWidget {
   const MediaScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: IconButton(
-        tooltip: 'Back',
-        onPressed: () => Navigator.of(context).pop(),
-        icon: const Icon(Icons.arrow_back_rounded),
-      ),
-      title: const Text('Attachments'),
+  State<MediaScreen> createState() => _MediaScreenState();
+}
+
+class _MediaScreenState extends State<MediaScreen> {
+  String? _pickerError;
+
+  @override
+  Widget build(BuildContext context) => CupertinoPageScaffold(
+    backgroundColor: AppTheme.canvas,
+    navigationBar: const CupertinoNavigationBar(
+      leading: CupertinoNavigationBarBackButton(previousPageTitle: 'The issue'),
+      middle: SizedBox.shrink(),
+      backgroundColor: AppTheme.canvas,
+      border: Border(bottom: BorderSide(color: AppTheme.separator, width: 0.5)),
     ),
-    body: BlocConsumer<FeedbackBloc, FeedbackState>(
-      listenWhen: (previous, current) => previous.status != current.status,
-      listener: (context, state) {
-        if (state.status == FeedbackStatus.saved) {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ThankYouScreen()),
-          );
-        }
-        if (state.status == FeedbackStatus.failure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message ?? 'Could not save feedback.'),
+    child: Material(
+      type: MaterialType.transparency,
+      child: BlocConsumer<FeedbackBloc, FeedbackState>(
+        listenWhen: (previous, current) => previous.status != current.status,
+        listener: (context, state) {
+          if (state.status == FeedbackStatus.saved) {
+            HapticFeedback.mediumImpact();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ThankYouScreen()),
+            );
+          }
+          if (state.status == FeedbackStatus.failure) {
+            _showAlert('Could not save', state.message ?? 'Please try again.');
+          }
+        },
+        builder: (context, state) => ListView(
+          physics: const BouncingScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.fromLTRB(
+            16,
+            8,
+            16,
+            24 + MediaQuery.viewPaddingOf(context).bottom,
+          ),
+          children: [
+            const FlowHeader(
+              step: 3,
+              title: 'Attachments',
+              subtitle: 'Photos or a video make the report easier to follow.',
             ),
-          );
-        }
-      },
-      builder: (context, state) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 30),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const FlowHeader(
-                    step: 3,
-                    title: 'Show us what\nyou saw.',
-                    subtitle:
-                        'Attach photos or a video from the library to make the report easier to understand.',
-                  ),
-                  const SizedBox(height: 24),
-                  PickerTile(
-                    icon: Icons.add_photo_alternate_outlined,
-                    title: 'Choose photos',
-                    subtitle: 'Select images from the library',
-                    onTap: () => _pickPhotos(context),
-                  ),
-                  const SizedBox(height: 11),
-                  PickerTile(
-                    icon: Icons.video_library_outlined,
-                    title: 'Choose a video',
-                    subtitle: 'Select a clip from the library',
-                    onTap: () => _pickVideo(context),
-                  ),
-                  if (state.draft.media.isNotEmpty) ...[
-                    const SizedBox(height: 22),
-                    Text(
-                      'ATTACHED  ·  ${state.draft.media.length}',
-                      style: const TextStyle(
-                        color: Color(0xFF387D65),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    ...state.draft.media.map(
+            const SizedBox(height: 28),
+            IosSection(
+              header: 'Add',
+              separatorIndent: 56,
+              children: [
+                PickerTile(
+                  icon: CupertinoIcons.photo_on_rectangle,
+                  title: 'Photos',
+                  subtitle: 'Choose one or more from the library',
+                  onTap: _pickPhotos,
+                ),
+                PickerTile(
+                  icon: CupertinoIcons.videocam,
+                  title: 'Video',
+                  subtitle: 'Choose a clip from the library',
+                  onTap: _pickVideo,
+                ),
+              ],
+            ),
+            if (state.draft.media.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              IosSection(
+                header: 'Attached · ${state.draft.media.length}',
+                children: state.draft.media
+                    .map(
                       (file) => MediaRow(
                         file: file,
                         onRemove: () => context.read<FeedbackBloc>().add(
                           MediaRemoved(file.path),
                         ),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  if (state.status == FeedbackStatus.failure &&
-                      state.message != null) ...[
-                    Text(
-                      state.message!,
-                      style: const TextStyle(color: Color(0xFFB44339)),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  BlocBuilder<AuthBloc, AuthState>(
-                    builder: (context, auth) => PrimaryButton(
-                      label: 'Save feedback',
-                      icon: Icons.check_rounded,
-                      loading: state.status == FeedbackStatus.saving,
-                      onPressed: () => context.read<FeedbackBloc>().add(
-                        FeedbackSubmitted(
-                          auth.ownerName.isEmpty
-                              ? auth.ownerEmail
-                              : '${auth.ownerName} · ${auth.ownerEmail}',
-                        ),
-                      ),
-                    ),
+                    )
+                    .toList(),
+              ),
+            ],
+            if (_pickerError != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                _pickerError!,
+                style: AppTheme.footnote.copyWith(color: AppTheme.destructive),
+              ),
+            ],
+            const SizedBox(height: 24),
+            BlocBuilder<AuthBloc, AuthState>(
+              builder: (context, auth) => PrimaryButton(
+                label: 'Save feedback',
+                loading: state.status == FeedbackStatus.saving,
+                onPressed: () => context.read<FeedbackBloc>().add(
+                  FeedbackSubmitted(
+                    auth.ownerName.isEmpty
+                        ? auth.ownerEmail
+                        : '${auth.ownerName} · ${auth.ownerEmail}',
                   ),
-                  const SizedBox(height: 14),
-                  const Center(
-                    child: Text(
-                      'Saved privately to this device',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF84948C)),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+            const SizedBox(height: 14),
+            const Text(
+              'Saved privately on this device',
+              textAlign: TextAlign.center,
+              style: AppTheme.caption,
+            ),
+          ],
         ),
       ),
     ),
   );
 
-  Future<void> _pickPhotos(BuildContext context) async {
+  Future<void> _pickPhotos() async {
     try {
       final picker = ImagePicker();
       final files = <XFile>[];
@@ -154,26 +156,42 @@ class MediaScreen extends StatelessWidget {
       } else {
         files.addAll(await picker.pickMultiImage(imageQuality: 90));
       }
-      if (!context.mounted || files.isEmpty) return;
+      if (!mounted || files.isEmpty) return;
+      setState(() => _pickerError = null);
       context.read<FeedbackBloc>().add(MediaAdded(files));
     } catch (error) {
-      if (context.mounted) _showPickerError(context, error);
+      if (mounted) {
+        setState(() => _pickerError = 'Could not open the library. $error');
+      }
     }
   }
 
-  Future<void> _pickVideo(BuildContext context) async {
+  Future<void> _pickVideo() async {
     try {
       final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
-      if (!context.mounted || file == null) return;
+      if (!mounted || file == null) return;
+      setState(() => _pickerError = null);
       context.read<FeedbackBloc>().add(MediaAdded([file]));
     } catch (error) {
-      if (context.mounted) _showPickerError(context, error);
+      if (mounted) {
+        setState(() => _pickerError = 'Could not open the library. $error');
+      }
     }
   }
 
-  void _showPickerError(BuildContext context, Object error) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Could not open the library. $error')),
+  void _showAlert(String title, String message) {
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
     );
   }
 }

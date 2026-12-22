@@ -1,5 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
+import '../../core/app_theme.dart';
+
+/// The top of every step screen: large title, one line of context, and a
+/// three-part step bar.
 class FlowHeader extends StatelessWidget {
   const FlowHeader({
     required this.step,
@@ -13,43 +17,35 @@ class FlowHeader extends StatelessWidget {
   final String subtitle;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              'STEP 0$step OF 03',
-              style: const TextStyle(
-                color: Color(0xFF387D65),
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(title, style: AppTheme.largeTitle),
+      const SizedBox(height: 6),
+      Text(subtitle, style: AppTheme.subhead),
+      const SizedBox(height: 20),
+      Row(
+        children: [
+          for (var i = 1; i <= 3; i++) ...[
+            if (i > 1) const SizedBox(width: 4),
+            Expanded(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOut,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: i <= step
+                      ? AppTheme.tint
+                      : AppTheme.separator.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(1.5),
+                ),
               ),
             ),
-            const Spacer(),
-            Text(
-              '$step / 3',
-              style: const TextStyle(color: Color(0xFF84948C), fontSize: 12),
-            ),
           ],
-        ),
-        const SizedBox(height: 10),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(
-            value: step / 3,
-            minHeight: 4,
-            backgroundColor: const Color(0xFFDDE8E0),
-            color: const Color(0xFF2D785E),
-          ),
-        ),
-        const SizedBox(height: 28),
-        Text(title, style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 10),
-        Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
-      ],
-    );
-  }
+        ],
+      ),
+      const SizedBox(height: 6),
+      Text('Step $step of 3', style: AppTheme.caption),
+    ],
+  );
 }

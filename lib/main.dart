@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/rendering.dart';
 
 import 'core/app.dart';
 import 'core/injection.dart';
@@ -12,6 +13,11 @@ import 'logic/feedback/feedback_bloc.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  assert(() {
+    // Clear a stale Inspector baseline overlay on debug app launches.
+    debugPaintBaselinesEnabled = false;
+    return true;
+  }());
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await configureDependencies();
   runApp(

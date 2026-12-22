@@ -28,7 +28,7 @@ void main() {
       ),
     );
 
-    expect(find.text('STEP 02 OF 03'), findsOneWidget);
+    expect(find.text('Step 2 of 3'), findsOneWidget);
     expect(find.text('What happened?'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     expect(continued, isTrue);

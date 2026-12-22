@@ -1,9 +1,13 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 
+import '../../core/app_theme.dart';
+
+/// One attachment: 44pt thumbnail, file name, and a red remove control.
 class MediaRow extends StatelessWidget {
   const MediaRow({required this.file, required this.onRemove, super.key});
 
@@ -12,36 +16,41 @@ class MediaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isVideo = [
-      '.mov',
-      '.mp4',
-      '.m4v',
-      '.avi',
-    ].contains(p.extension(file.path).toLowerCase());
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(9),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFE0E9E2)),
-        borderRadius: BorderRadius.circular(13),
-      ),
+    final extension = p.extension(file.path).toLowerCase();
+    final isVideo = const ['.mov', '.mp4', '.m4v', '.avi'].contains(extension);
+
+    return SizedBox(
+      height: 60,
       child: Row(
         children: [
+          const SizedBox(width: 16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(6),
             child: SizedBox(
-              width: 49,
-              height: 49,
+              width: 44,
+              height: 44,
               child: isVideo
                   ? const ColoredBox(
-                      color: Color(0xFFE9F2EC),
+                      color: Color(0xFFEFF0F3),
                       child: Icon(
-                        Icons.play_circle_outline,
-                        color: Color(0xFF34795F),
+                        CupertinoIcons.play_fill,
+                        size: 18,
+                        color: AppTheme.secondaryLabel,
                       ),
                     )
-                  : Image.file(File(file.path), fit: BoxFit.cover),
+                  : Image.file(
+                      File(file.path),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const ColoredBox(
+                            color: Color(0xFFEFF0F3),
+                            child: Icon(
+                              CupertinoIcons.photo,
+                              size: 18,
+                              color: AppTheme.secondaryLabel,
+                            ),
+                          ),
+                    ),
             ),
           ),
           const SizedBox(width: 12),
@@ -50,14 +59,23 @@ class MediaRow extends StatelessWidget {
               file.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              style: AppTheme.body,
             ),
           ),
-          IconButton(
-            tooltip: 'Remove attachment',
-            onPressed: onRemove,
-            icon: const Icon(Icons.close_rounded, size: 19),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 44),
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              onRemove();
+            },
+            child: const Icon(
+              CupertinoIcons.delete,
+              size: 20,
+              color: AppTheme.destructive,
+            ),
           ),
+          const SizedBox(width: 8),
         ],
       ),
     );
